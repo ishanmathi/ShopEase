@@ -1,0 +1,203 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container my-5">
+
+    <!-- Product Details -->
+    <div class="row g-5">
+
+        <div class="col-md-6">
+
+            {% if product.image %}
+
+                <img src="{{ product.image.url }}"
+                     class="img-fluid rounded"
+                     alt="{{ product.name }}">
+
+            {% else %}
+
+                <div class="bg-light p-5 text-center rounded">
+                    Product Image
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-md-6">
+
+            <h2>{{ product.name }}</h2>
+            {% if product.average_rating %}
+    <p class="text-warning">
+        ⭐ {{ product.average_rating|floatformat:1 }}/5
+        <span class="text-muted">
+            ({{ product.review_count }} reviews)
+        </span>
+    </p>
+{% else %}
+    <p class="text-muted">No reviews yet</p>
+{% endif %}
+
+            <h3 class="text-primary my-3">
+                ₹{{ product.price }}
+            </h3>
+
+            <p>{{ product.description }}</p>
+
+            <p>
+                <strong>Category:</strong>
+                {{ product.category.name }}
+            </p>
+
+            <p>
+                <strong>Available Stock:</strong>
+                {{ product.stock }}
+            </p>
+
+            <div class="d-flex gap-2 mt-4">
+
+                <a href="{% url 'add_to_cart' product.id %}"
+                   class="btn btn-dark">
+
+                    <i class="bi bi-cart-plus"></i>
+                    Add to Cart
+
+                </a>
+
+                <a href="/" class="btn btn-outline-dark">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Customer Reviews -->
+    <h3 class="mb-4">Customer Reviews</h3>
+
+    <!-- Django Messages -->
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <!-- Review Form -->
+    <div class="card p-4 mb-5">
+
+        <h5 class="mb-3">Write a Review</h5>
+
+        {% if user.is_authenticated %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-bold">
+                        Your Rating
+                    </label>
+
+                    <select name="rating"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Rating</option>
+                        <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                        <option value="3">⭐⭐⭐ - Good</option>
+                        <option value="2">⭐⭐ - Average</option>
+                        <option value="1">⭐ - Poor</option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-bold">
+                        Your Review
+                    </label>
+
+                    <textarea name="comment"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Write your experience..."
+                              required></textarea>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Review
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p>Please login to write a review.</p>
+
+            <a href="{% url 'login' %}" class="btn btn-dark">
+                Login
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Display Reviews -->
+    <h4 class="mb-3">What Customers Say</h4>
+
+    {% for review in reviews %}
+
+        <div class="card p-3 mb-3">
+
+            <div class="d-flex justify-content-between">
+
+                <strong>{{ review.user.username }}</strong>
+
+                <small class="text-muted">
+                    {{ review.created_at|date:"d M Y" }}
+                </small>
+
+            </div>
+
+            <p class="text-warning my-2">
+                {% if review.rating >= 1 %}⭐{% endif %}
+                {% if review.rating >= 2 %}⭐{% endif %}
+                {% if review.rating >= 3 %}⭐{% endif %}
+                {% if review.rating >= 4 %}⭐{% endif %}
+                {% if review.rating >= 5 %}⭐{% endif %}
+            </p>
+
+            <p class="mb-0">
+                {{ review.comment }}
+            </p>
+
+        </div>
+
+    {% empty %}
+
+        <div class="alert alert-light text-center">
+            No reviews yet. Be the first to review this product!
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
+
